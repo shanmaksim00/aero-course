@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /downloads/
 
-Sitemap: https://ii-montazh-fxiamiu2.netlify.app/sitemap.xml
+Sitemap: https://shanmaksim00.github.io/aero-course/sitemap.xml
