@@ -1,0 +1,137 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Весь конвейер за 15 минут — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,follow"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot" href="lesson1.html" title="1">1</a><a class="dot" href="lesson2.html" title="2">2</a><a class="dot" href="lesson3.html" title="3">3</a><a class="dot" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot cur" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div id="gate-body" hidden><div class="kick">Урок 8 из 8 · 20 минут</div><h1>Весь конвейер: из сырого видео в рилс за 15 минут</h1><div class="player"><div class="ph">🎧 Голосовое к уроку</div><audio controls preload="metadata" src="audio/08_konveier-za-15-minut.mp3"></audio><div class="pn">Если звука нет: файл лежит в папке <code>audio/08_konveier-za-15-minut.mp3</code></div><details><summary>Текст голосового</summary><p class="tr">Больше часа. Вот столько у меня ушло на первый ролик по этой схеме. Так что если за пятнадцать минут не вышло сразу, всё нормально, ты в начале пути.</p><p class='tr'>Теперь сам маршрут. Сценарий: три минуты с нейронкой, промпт лежит в пакете. Съёмка: пять минут, по правилам, которые мы разбирали в самом начале.</p><p class='tr'>Дальше одна команда, и монтажёр режет паузы, убирает дубли, ставит субтитры и собирает вертикаль. Пока он работает, иди пей чай. Потом вставки, музыка, звуки и обложка, минут десять. И подпись с хэштегами, тоже через нейронку, минута.</p><p class='tr'>Выходит пятнадцать-двадцать минут от идеи до публикации. К десятому ролику начнёшь укладываться, я проверял на себе.</p><p class='tr'>Пара привычек, которые экономят нервы. Заведи под каждый ролик отдельную папку с датой и темой. Через месяц скажешь себе спасибо. Накопилось пять роликов — запускай пачкой на ночь, утром всё готово. И веди простую таблицу: сколько ушло на сценарий, на съёмку, на монтаж. Сразу видно, где теряешь время.</p><p class='tr'>Подгони монтажёр под себя. Сохрани свой пресет, впиши в настройки свои слова и названия, чтобы расшифровка их узнавала. Для разных серий можно сделать разные стили.</p><p class='tr'>Если что-то сломалось, не паникуй. Сначала проверка установки. Потом запусти монтажёр по шагам и найди, где он падает: в рабочей папке лежат промежуточные файлы. В гиде есть таблица частых проблем. А часто достаточно вставить ошибку в нейронку и спросить, что она значит.</p><p class='tr'>Итоговое задание. Сделай новый рилс целиком по конвейеру и проверь себя по списку из пяти пунктов. Всё выполнено — значит, ты прошёл. Публикуй.</p></details></div><section class="intro"><blockquote>
+<p>Результат: у тебя есть повторяемый маршрут «снял → получил рилс → опубликовал» и таблица, по которой ты делаешь по 5–7 рилсов в неделю.
+Время: 40 минут.</p>
+</blockquote>
+</section><section class="card"><h2>Весь маршрут на одной картинке</h2>
+<pre><code>Сценарий (ChatGPT/DeepSeek, 3 мин)
+  ↓
+Съёмка (телефон, 5 мин)
+  ↓
+python montage.py raw.mp4           ← паузы + дубли + субтитры + 9:16 (1–3 мин, пока ты пьёшь чай)
+# по умолчанию вертикально 1080×1920, `--aspect auto` сохраняет формат исходника
+  ↓
+Вставки (ИИ-картинки, мемы, 3–5 мин)  ← inserts.py или CapCut
+  ↓
+Музыка, звуки, обложка (CapCut/Edits, 5 мин)
+  ↓
+Подпись + хэштеги (нейронка, 1 мин) → публикация
+</code></pre>
+<p>Итого: от идеи до публикации 15–20 минут, если не растягивать. Первые разы будет дольше, это нормально.</p>
+</section><section class="card step"><h2><span class="stepn">1</span>Шаг 1. Шаблон проекта</h2>
+<p>Для каждого ролика создаётся папка:</p>
+<pre><code>proekty/2026-12-20_cifry-v-reklame/
+  raw.mp4
+  script.txt
+  inserts/
+  inserts.json
+  (после прогона) raw_reel.mp4, raw_reel.srt, raw_work/
+</code></pre>
+<p>Название = дата + тема. Через месяц ты будешь благодарен себе.</p>
+</section><section class="card step"><h2><span class="stepn">2</span>Шаг 2. Сценарий за 3 минуты</h2>
+<p>Открой <code>bonuses/prompt-pack.md</code>, возьми промпт «Сценарий на 30 секунд» и вставь в ChatGPT или DeepSeek свою тему. Получишь хук, 3 пункта и концовку. Правь голосом: пересказывай своими словами, не читай с экрана.</p>
+</section><section class="card step"><h2><span class="stepn">3</span>Шаг 3. Съёмка (5 минут)</h2>
+<p>Правила из урока 1: звук, свет, вертикально, фразы с паузами. Говори в 1–2 дубля. Помни: ошибся — повторяй фразу целиком.</p>
+</section><section class="card step"><h2><span class="stepn">4</span>Шаг 4. Автомонтаж</h2>
+<pre><code class="language-bash">cd ~/montazhnik
+source .venv/bin/activate
+python montage.py proekty/2026-12-20_cifry-v-reklame/raw.mp4
+</code></pre>
+<p>Windows: двойной клик по <code>run.bat</code> и перетащи видео — или та же команда в PowerShell. Если не хочется каждый раз включать окружение, пользуйся <code>run.sh</code> (Mac) и <code>run.bat</code> (Windows).</p>
+<figure><img src="img/l8_ls.png" alt="В папке после запуска: исходник, готовый рилс, субтитры и рабочая папка." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> В папке после запуска: исходник, готовый рилс, субтитры и рабочая папка.</figcaption></figure><figure><img src="img/l8_result.png" alt="Результат конвейера." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Результат конвейера.</figcaption></figure></section><section class="card step"><h2><span class="stepn">5</span>Шаг 5. Пакетная обработка (когда накопится 5 роликов)</h2>
+<p>Mac:</p>
+<pre><code class="language-bash">for f in proekty/*/raw.mp4; do python montage.py &quot;$f&quot;; done
+</code></pre>
+<p>Windows PowerShell:</p>
+<pre><code class="language-powershell">Get-ChildItem proekty -Recurse -Filter raw.mp4 | ForEach-Object { python montage.py $_.FullName }
+</code></pre>
+<p>Включи вечером на ночь — утром все готовы. Если у тебя Mac на 8 ГБ памяти, не запускай параллельно несколько.</p>
+</section><section class="card step"><h2><span class="stepn">6</span>Шаг 6. Вставки, музыка, обложка</h2>
+<p>Из уроков 5 и 6. Не больше 10 минут на ролик. Если больше — режь список эффектов.</p>
+</section><section class="card step"><h2><span class="stepn">7</span>Шаг 7. Подпись и публикация</h2>
+<p>Промпт «Подпись + хэштеги» из пакета промптов. Публикуй в удобное для твоей аудитории время (смотри в статистике профиля, когда твои подписчики онлайн).</p>
+</section><section class="card"><h2>Контроль скорости</h2>
+<p>Заведи таблицу. Столбцы: дата, тема, время съёмки, время монтажа, просмотры за 24 часа, комментарий. Через 10 роликов увидишь, на чём теряешь время.</p>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Первый ролик</th>
+<th>Десятый ролик</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сценарий</td>
+<td>15 мин</td>
+<td>3 мин</td>
+</tr>
+<tr>
+<td>Съёмка</td>
+<td>20 мин</td>
+<td>5 мин</td>
+</tr>
+<tr>
+<td>Автомонтаж</td>
+<td>10 мин (с настройкой)</td>
+<td>2 мин</td>
+</tr>
+<tr>
+<td>Доводка</td>
+<td>30 мин</td>
+<td>7 мин</td>
+</tr>
+<tr>
+<td>Итого</td>
+<td>~75 мин</td>
+<td>~17 мин</td>
+</tr>
+</tbody>
+</table>
+<p>Это ориентиры, а не гарантия: у каждого скорость своя.</p>
+</section><section class="card"><h2>Как улучшать монтажёр под себя</h2>
+<ul>
+<li>Подбери свой пресет в <code>config.ini</code> и сохрани как <code>presets/мой.ini</code>. Запускай <code>-c presets/мой.ini</code>.</li>
+<li>Добавь свои слова в <code>prompt</code> (имена, бренды), чтобы они расшифровывались правильно.</li>
+<li>Если у тебя постоянно один фон и один свет — настрой порог тишины один раз и забудь.</li>
+<li>Хочешь сменить стиль для разных серий — делай разные пресеты («серьёзный», «весёлый»).</li>
+</ul>
+</section><section class="card"><h2>Что делать, если что-то сломалось</h2>
+<ol>
+<li><code>python check_setup.py</code> — первая диагностика.</li>
+<li>Запусти с <code>--no-retakes</code> или <code>--no-subs</code>, найди этап, на котором ломается.</li>
+<li>Посмотри в <code>raw_work/</code> промежуточные файлы <code>01_cut.mp4</code> и <code>words.json</code>.</li>
+<li>Вставь последние 10 строк ошибки, версию системы и команду в ChatGPT или DeepSeek и спроси, что она значит.</li>
+<li>Обнови программы: <code>pip install -U auto-editor faster-whisper</code> (но после обновления проверь, что работает: у нас в <code>requirements.txt</code> закреплены проверенные версии).</li>
+</ol>
+</section><section class="card"><h2>Итоговое задание</h2>
+<p>Сделай один новый рилс полностью по конвейеру и проверь себя:</p>
+<ol>
+<li>Сценарий получен через промпт из пакета.</li>
+<li>Исходник снят по правилам урока 1.</li>
+<li>Автомонтаж прошёл без ошибок.</li>
+<li>Вставки, музыка и обложка добавлены не дольше чем за 10 минут.</li>
+<li>Записано время по каждому этапу.</li>
+</ol>
+<p>Если все пять пунктов выполнены, ты прошёл курс. Опубликуй ролик.</p>
+</section><section class="card"><h2>И дальше?</h2>
+<p>Дальше — курс «ИИ-видео с нуля», подробности в конце гида, скидка за этот гид: напиши <a href="https://t.me/marcyfapsii">@marcyfapsii</a></p></section><section class="card check"><h2>✅ Мой чек-лист урока</h2><p class="muted">Отметки сохраняются в этом браузере.</p><ul class="cl"><li><label><input type="checkbox" data-k="l8_0"><span>Завёл шаблон папки для проекта</span></label></li><li><label><input type="checkbox" data-k="l8_1"><span>Сделал рилс по всему конвейеру</span></label></li><li><label><input type="checkbox" data-k="l8_2"><span>Записал время на каждом этапе</span></label></li><li><label><input type="checkbox" data-k="l8_3"><span>Прошёл итоговый список из пяти пунктов</span></label></li><li><label><input type="checkbox" data-k="l8_4"><span>Опубликовал ролик</span></label></li></ul><div class="lp" id="lp8"></div></section><div class="pager"><a class="btn" href="lesson7.html">← Урок 7</a><a class="btn primary" href="bonus1.html">Бонусы →</a></div></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script><script src="gate.js"></script></body></html>

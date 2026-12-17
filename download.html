@@ -1,0 +1,93 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Что в архиве и как начать — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="logo" href="index.html">ИИ-монтаж <b>рилсов</b></a></header>
+<main><div class="hero">
+<div class="kick">Архив с курсом</div>
+<h1>Что внутри <em>архива</em></h1>
+<p class="lead">Один архив на 30 МБ: монтажёр, установщики для Mac и Windows, PDF-гид, промпты и чек-листы. Ниже — что где лежит и с чего начать, чтобы не растеряться.</p>
+</div>
+
+<div class="card">
+<p><b>Главное:</b> сам курс читается на сайте, архив нужен только для файлов. Если не хочешь возиться — открой <a href="lesson1.html">урок 1</a>, там по шагам.</p>
+</div>
+
+<h2 class="sec">Какая у тебя система?</h2>
+<div class="os-pick" id="osPick">
+  <button class="os" data-os="win" type="button">
+    <b>Windows</b>
+    <span>10 или 11</span>
+    <em>скачать установщик .bat</em>
+  </button>
+  <button class="os" data-os="macintel" type="button">
+    <b>Mac на Intel</b>
+    <span>2019 год и старше</span>
+    <em>скачать установщик .command</em>
+  </button>
+  <button class="os" data-os="macm" type="button">
+    <b>Mac на M1–M4</b>
+    <span>2020 год и новее</span>
+    <em>скачать установщик .command</em>
+  </button>
+</div>
+<p class="muted" id="osHint">Не знаешь, какой у тебя Mac? Яблоко слева сверху → «Об этом Mac»: если в строке «Чип» написано Apple M1, M2, M3 или M4 — это M-серия, если Intel — обычный.</p>
+
+<div class="card" id="osHow" hidden>
+  <p id="osHowText"></p>
+</div>
+
+<div class="cta"><a class="btn primary big" href="downloads/ai-montage-files.zip" download id="dlBtn">Скачать архив</a><a class="btn ghost" href="lesson1.html">Сразу к уроку 1</a></div>
+
+<h2 class="sec">Что в архиве</h2>
+<script>
+(function () {
+  var how = {
+    win: 'Windows: распакуй архив и дважды кликни «Установить на Windows.bat». Если Windows покажет синее окно «Система Windows защитила ваш компьютер» — нажми «Подробнее» и «Выполнить всё равно». Дальше установка идёт сама, 5–15 минут.',
+    macintel: 'Mac на Intel: распакуй архив, нажми правой кнопкой на «Установить на Mac.command» → «Открыть» → в появившемся окне ещё раз «Открыть». Дальше установка идёт сама.',
+    macm: 'Mac на M1–M4: всё то же, что и на Intel — правый клик по «Установить на Mac.command» → «Открыть» → «Открыть». Установка идёт сама. Только этот Mac не умеет ставить старую автоматику резки, монтажёр сам переключится на встроенный резчик — на монтаж это не влияет.'
+  };
+  var hint = document.getElementById('osHint');
+  var box = document.getElementById('osHow');
+  var txt = document.getElementById('osHowText');
+  var btn = document.getElementById('dlBtn');
+  var picked = null;
+
+  function choose(os, auto) {
+    picked = os;
+    Array.prototype.forEach.call(document.querySelectorAll('.os'), function (el) {
+      el.classList.toggle('on', el.getAttribute('data-os') === os);
+    });
+    txt.textContent = how[os];
+    box.hidden = false;
+    btn.textContent = os === 'win' ? 'Скачать установщик для Windows' : 'Скачать установщик для Mac';
+    if (auto) hint.textContent = 'Определили систему: ' + (os === 'win' ? 'Windows' : 'macOS') + '. Если не так — выбери вручную.';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.os'), function (el) {
+    el.addEventListener('click', function () { choose(el.getAttribute('data-os'), false); });
+  });
+
+  var ua = navigator.userAgent;
+  if (/Windows/i.test(ua)) choose('win', true);
+  else if (/Macintosh|Mac OS X/i.test(ua)) choose(/arm64|Apple/i.test(ua) && !/Intel/i.test(ua) ? 'macm' : 'macintel', true);
+
+  btn.addEventListener('click', function (e) {
+    if (!picked) {
+      e.preventDefault();
+      hint.textContent = 'Сначала выбери свою систему — от неё зависит файл установки.';
+      document.getElementById('osPick').scrollIntoView({ block: 'center' });
+    }
+  });
+})();
+</script>
+
+<div class="lcs">
+<div class="lc b"><div class="n">1</div><div class="lt"><b>Папка tools</b><span>монтажёр, установщики Mac и Windows, пресеты</span></div></div>
+<div class="lc b"><div class="n">2</div><div class="lt"><b>PDF-гид</b><span>те же уроки одним файлом, 45 страниц</span></div></div>
+<div class="lc b"><div class="n">3</div><div class="lt"><b>Пакет промптов</b><span>сценарии, подписи, поиск вставок</span></div></div>
+<div class="lc b"><div class="n">4</div><div class="lt"><b>Команды и чек-лист</b><span>ffmpeg без переносов, список перед публикацией</span></div></div>
+</div>
+
+<p class="muted">Если что-то красное — пришли скриншот на <a href="https://t.me/marcyfapsii">@marcyfapsii</a>, не выдумывай.</p>
+
+<div class="pager"><a class="btn ghost" href="index.html">← Оглавление</a><a class="btn ghost" href="lesson1.html">Урок 1 →</a></div>
+</main>
+</body></html>

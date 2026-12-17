@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /downloads/
+
+Sitemap: https://ii-montazh-fxiamiu2.netlify.app/sitemap.xml

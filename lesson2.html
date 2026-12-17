@@ -1,0 +1,114 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Режем паузы и дубли — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,follow"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot" href="lesson1.html" title="1">1</a><a class="dot cur" href="lesson2.html" title="2">2</a><a class="dot" href="lesson3.html" title="3">3</a><a class="dot" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div id="gate-body" hidden><div class="kick">Урок 2 из 8 · 20 минут</div><h1>Режем паузы и дубли автоматически (auto-editor)</h1><div class="player"><div class="ph">🎧 Голосовое к уроку</div><audio controls preload="metadata" src="audio/02_auto-editor-pauzy-i-dubli.mp3"></audio><div class="pn">Если звука нет: файл лежит в папке <code>audio/02_auto-editor-pauzy-i-dubli.mp3</code></div><details><summary>Текст голосового</summary><p class="tr">Вот сидишь ты над таймлайном и по секундочке вырезаешь каждое «эээ»... Я так два часа на ролик в тридцать секунд тратил. Два часа! Сейчас — минута, и я до сих пор немного злюсь на себя прошлого.</p><p class='tr'>Работает всё просто. Есть программа авто-эдитор, она слушает громкость. Тише порога — пауза, вырезаем. Громче — речь, оставляем. И всё, вот и вся хитрость. Магия только в том, чтобы подобрать порог под твой голос и твою комнату.</p><p class='tr'>Поэтому сначала мы только смотрим. Есть предпросмотр: он ничего не трогает, просто показывает, сколько тишины нашёл. Потом уже режем. Обрезаются концы слов? Увеличь запас до и после речи. Остаётся шум комнаты — порог надо строже.</p><p class='tr'>Сделай три варианта с разным порогом и послушай. Минут пять... зато поймёшь, как программа слышит именно тебя.</p><p class='tr'>А ещё паузы необязательно выкидывать. Их можно ускорять, и тишина просто пролетает. Иногда это выглядит даже круче жёсткой нарезки. Попробуй, не, правда, попробуй.</p><p class='tr'>Теперь дубли. Тут авто-эдитор бессилен: он же слышит громкость, а не смысл. Поэтому дубли ловит наш скрипт. Он расшифровывает речь, видит две фразы подряд, которые почти одинаковые, и первую вырезает.</p><p class='tr'>Последний дубль оставляем, он обычно самый удачный. С третьего раза получается лучше всего, ну или хотя бы со второго.</p><p class='tr'>А если ты повторил что-то нарочно, ради акцента? Это выключается одним флажком, не переживай.</p><p class='tr'>Домашка. Прогони ролик через предпросмотр, подбери порог и запиши, сколько было и сколько стало. Цифры пригодятся потом, и для себя, и для рилса про сам процесс.</p></details></div><section class="intro"><blockquote>
+<p>Результат: из сырого видео пропали пустые паузы и повторные дубли, ролик стал короче и бодрее — без ручной нарезки.
+Время: 30 минут.</p>
+</blockquote>
+</section><section class="card"><h2>Как это работает</h2>
+<p><code>auto-editor</code> слушает звук и находит места, где тихо. Тишина вырезается, остальное склеивается. Всё решает <strong>порог громкости</strong>: что громче порога — «говорю», тише — «пауза». Плюс <strong>margin</strong> — запас, который оставляется до и после речи, чтобы слова не обрезались.</p>
+</section><section class="card step"><h2><span class="stepn">1</span>Шаг 1. Смотрим, что он собирается вырезать (ничего не меняя)</h2>
+<p>Включи окружение (<code>source .venv/bin/activate</code> на Mac, <code>.\.venv\Scripts\Activate.ps1</code> на Windows) и зайди в папку проекта.</p>
+<pre><code class="language-bash">auto-editor raw.mp4 --preview
+</code></pre>
+<p>Он покажет статистику: сколько было, сколько станет и сколько вырезов. У меня на пробном ролике на 24 секунды получилось примерно 9 секунд пауз. Это безопасно: файл не создаётся.</p>
+<figure><img src="img/l2_stats.png" alt="Предпросмотр ничего не режет, а показывает, сколько тишины нашёл." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Предпросмотр ничего не режет, а показывает, сколько тишины нашёл.</figcaption></figure></section><section class="card step"><h2><span class="stepn">2</span>Шаг 2. Режем</h2>
+<pre><code class="language-bash">auto-editor raw.mp4 --edit audio:threshold=-30dB --margin 0.15s,0.2s --smooth 0.2s,0.1s -o raw_cut.mp4 --no-open
+</code></pre>
+<p>Разбор по частям:</p>
+<ul>
+<li><code>--edit audio:threshold=-30dB</code> — порог тишины. Чем ближе к нулю, тем строже (-25dB режет больше), чем дальше — мягче (-40dB почти не режет).</li>
+<li><code>--margin 0.15s,0.2s</code> — оставить 0.15 с до слова и 0.2 с после. Если слова обрезаются — увеличь.</li>
+<li><code>--smooth 0.2s,0.1s</code> — не делать мелких дерганых склеек: не вырезать кусочки короче 0.2 с и не оставлять куски речи короче 0.1 с.</li>
+<li><code>-o</code> — название результата, <code>--no-open</code> — не открывать плеер.</li>
+</ul>
+<p>Windows: в PowerShell команда та же. Если в пути есть пробелы, бери путь в кавычки.</p>
+</section><section class="card step"><h2><span class="stepn">3</span>Шаг 3. Подбираем порог под твой ролик</h2>
+<table>
+<thead>
+<tr>
+<th>Что видишь</th>
+<th>Что менять</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Остались паузы с шумом комнаты</td>
+<td>порог повыше: <code>-25dB</code></td>
+</tr>
+<tr>
+<td>Режет окончания слов и тихие слова</td>
+<td>порог пониже: <code>-35dB</code> и margin побольше: <code>0.25s,0.3s</code></td>
+</tr>
+<tr>
+<td>Монтаж «дерганый», как рубленый</td>
+<td><code>--margin 0.25s,0.3s</code> и <code>--smooth 0.3s,0.15s</code></td>
+</tr>
+<tr>
+<td>Хочу ускорять, а не вырезать паузы</td>
+<td><code>--when-silent speed:6</code> — паузы пролетают в 6 раз быстрее</td>
+</tr>
+</tbody>
+</table>
+<p>Пример с ускорением пауз:</p>
+<pre><code class="language-bash">auto-editor raw.mp4 --edit audio:threshold=-30dB --when-silent speed:6 -o raw_fast.mp4 --no-open
+</code></pre>
+<p>Совет: сделай 3 варианта с разным порогом и сравни глазами. На это уходит 5 минут, зато поймёшь, как твой голос и комната «звучат» для программы.</p>
+</section><section class="card step"><h2><span class="stepn">4</span>Шаг 4. Вырезаем конкретный кусок руками</h2>
+<p>Иногда надо убрать фразу, которую ты сам знаешь:</p>
+<pre><code class="language-bash">auto-editor raw.mp4 --cut-out 12s,15.5s 40s,43s -o raw_manual.mp4 --no-open
+</code></pre>
+<p>Через пробел можно перечислить несколько кусков. Время пиши с буквой <code>s</code> (секунды), иначе программа решит, что это кадры.</p>
+</section><section class="card step"><h2><span class="stepn">5</span>Шаг 5. Дубли: ты запнулся и повторил</h2>
+<p>auto-editor сам не понимает смысл, он слышит только громкость. Дубли ловит наш скрипт <code>montage.py</code>: он расшифровывает речь, находит две фразы подряд, которые на 80% и больше совпадают, и <strong>удаляет первую</strong>, оставляя последний дубль.</p>
+<p>Проверь на своём ролике:</p>
+<pre><code class="language-bash">python montage.py raw.mp4
+</code></pre>
+<p>В отчёте смотри блок «Ищу повторные дубли»: он напишет, какой кусок вырезан («вырезан ранний дубль 4.5–7.0 с»).</p>
+<p>Регулировка в <code>config.ini</code>:</p>
+<pre><code>[retakes]
+enabled = true
+similarity = 0.8     # меньше = ловит дубли, где слова немного отличаются
+min_words = 3        # короткие фразы не сравниваем
+</code></pre>
+<p>Если скрипт вырезает то, что не надо (например, ты нарочно повторил фразу для акцента), выключи: <code>--no-retakes</code> в командной строке.</p>
+<figure><img src="img/l2_montage.png" alt="Монтажёр сам нашёл повторный дубль и вырезал ранний." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Монтажёр сам нашёл повторный дубль и вырезал ранний.</figcaption></figure></section><section class="card step"><h2><span class="stepn">6</span>Шаг 6. Если нужно доделать в программе-монтажке</h2>
+<p>auto-editor умеет не только готовое видео, но и проекты для редакторов:</p>
+<pre><code class="language-bash">auto-editor raw.mp4 --edit audio:threshold=-30dB -ex premiere -o project
+</code></pre>
+<p>Доступные форматы <code>-ex</code>: <code>premiere</code>, <code>resolve</code>, <code>final-cut-pro</code>, <code>shotcut</code>, <code>kdenlive</code> (я проверил, они создаются). <strong>CapCut такие проекты не открывает</strong>, поэтому для CapCut просто бери готовый mp4.</p>
+</section><section class="card"><h2>Частые ошибки</h2>
+<ul>
+<li><strong>Ошибка «A time without a unit is a frame count»</strong> — написал время без буквы: надо <code>0.1s</code>, а не <code>0.1</code>.</li>
+<li><strong>Всё вырезало, остался 1 секунд</strong> — слишком строгий порог или тихая запись. Попробуй <code>-40dB</code> или увеличь громкость в исходнике.</li>
+<li><strong>Ничего не вырезало</strong> — в комнате шумно. Подними порог: <code>-25dB</code> или <code>-20dB</code>.</li>
+<li><strong>Обрезаны первые буквы слов</strong> — увеличь первый margin (<code>0.25s</code>).</li>
+<li><strong>Intel-мак</strong> — ставится старая версия автоматики резки (auto-editor 29.3.1), склейки чуть грубее. Лечится увеличением margin: в <code>config.ini</code> (блок <code>[silence]</code>) поставь <code>margin = 0.25s,0.3s</code> вместо <code>0.15s,0.2s</code>.</li>
+<li><strong>«Рубленый» звук на склейках</strong> — ставь крупнее <code>--smooth</code>, а в уроке 4 мы выровняем громкость.</li>
+<li><strong>Скрипт написал «Не нашёл auto-editor»</strong> — окружение не включено. Включи и повтори.</li>
+</ul>
+</section><section class="card hw"><h2>Домашка</h2>
+<ol>
+<li>Запусти <code>auto-editor --preview</code> на своём исходнике и запиши в заметки: сколько секунд паузы он нашёл.</li>
+<li>Сделай 3 варианта порога (-25, -30, -35) и выбери лучший. Какой подошёл твоему голосу?</li>
+<li>Запусти <code>python montage.py raw.mp4</code> целиком и посмотри, сколько секунд срезано в сумме. Запиши цифры «было → стало» — пригодятся для таблицы в уроке 8.</li>
+</ol>
+</section><section class="card"><h2>Что дальше</h2>
+<p>В уроке 3 разберёмся, как программа слышит каждое слово и как сделать субтитры в стиле «подсвечивается то слово, что звучит сейчас».</p></section><section class="card check"><h2>✅ Мой чек-лист урока</h2><p class="muted">Отметки сохраняются в этом браузере.</p><ul class="cl"><li><label><input type="checkbox" data-k="l2_0"><span>Сделал предпросмотр и увидел, сколько тишины вырежется</span></label></li><li><label><input type="checkbox" data-k="l2_1"><span>Вырезал паузы своим роликом</span></label></li><li><label><input type="checkbox" data-k="l2_2"><span>Подобрал порог под свой голос (три варианта)</span></label></li><li><label><input type="checkbox" data-k="l2_3"><span>Проверил, что дубль вырезался сам</span></label></li><li><label><input type="checkbox" data-k="l2_4"><span>Записал цифры «было → стало»</span></label></li></ul><div class="lp" id="lp2"></div></section><div class="pager"><a class="btn" href="lesson1.html">← Урок 1</a><a class="btn primary" href="lesson3.html">Урок 3 →</a></div></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script><script src="gate.js"></script></body></html>

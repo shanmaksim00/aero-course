@@ -1,0 +1,113 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ffmpeg: вертикаль, зум, звук — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,follow"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot" href="lesson1.html" title="1">1</a><a class="dot" href="lesson2.html" title="2">2</a><a class="dot" href="lesson3.html" title="3">3</a><a class="dot cur" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div id="gate-body" hidden><div class="kick">Урок 4 из 8 · 30 минут</div><h1>ffmpeg: вертикальный кадр, зум, звук и сжатие</h1><div class="player"><div class="ph">🎧 Голосовое к уроку</div><audio controls preload="metadata" src="audio/04_ffmpeg-vertikal-zum-zvuk-szhatie.mp3"></audio><div class="pn">Если звука нет: файл лежит в папке <code>audio/04_ffmpeg-vertikal-zum-zvuk-szhatie.mp3</code></div><details><summary>Текст голосового</summary><p class="tr">Эф-эф-эм-пэг выглядит страшно, не буду врать: чёрное окно, куча ключей, ничего не понятно. А на деле это просто комбайн, в котором много кнопок-команд. И половина платных сервисов для видео — красивая обёртка над ним.</p><p class='tr'>Внутри нашего скрипта он уже делает всю работу. А тут мы учимся делать то же самое руками, чтобы ты мог поменять что угодно под себя.</p><p class='tr'>Первое — вертикаль. Из горизонтального видео её можно сделать двумя способами. Либо берёшь центр кадра и обрезаешь края, это самый частый вариант. Либо кладёшь видео по центру на размытый фон, когда терять края нельзя, ну например запись экрана. Пробуй оба и смотри глазами.</p><p class='tr'>Второе — зум. Человек говорит тридцать секунд в одной картинке, и зрителю скучно, сам знаешь. Поэтому на каждой второй фразе чуть приближаем кадр, процентов на восемь-десять. Почти незаметно, а ролик живее. Только без фанатизма: сильный зум бесит.</p><p class='tr'>Третье — звук, и вот тут не халтурь. Плохую картинку люди простят. А плохой звук закроют через две секунды.</p><p class='tr'>Убираем гул и шипение, выравниваем громкость под соцсети и подкладываем тихую музыку. Есть даже режим, когда музыка сама приседает, пока ты говоришь. Выглядит как студия, а стоит ноль.</p><p class='tr'>Четвёртое — сжатие. Инстаграм всё равно пережмёт твоё видео, так что четыре К делать смысла нет. Хватит Full HD и тридцати кадров.</p><p class='tr'>Я как-то «оптимизировал» файл, и он стал больше исходника. Вот так. Поэтому размер всегда смотри глазами.</p><p class='tr'>Домашка. Сделай из горизонтального ролика вертикальный двумя способами, добавь зум и музыку, сожми двумя вариантами и сравни вес. Все команды лежат в гиде и отдельным файлом, копируй и пробуй.</p></details></div><section class="intro"><blockquote>
+<p>Результат: ты умеешь превратить любой горизонтальный ролик в 9:16, добавить «наезд», выровнять громкость, подложить музыку и сжать под Instagram. И понимаешь, что делает скрипт внутри.
+Время: 45 минут.</p>
+</blockquote>
+<p>ffmpeg — это бесплатный комбайн для видео. Один раз привыкнешь к командам — и половина «платных сервисов» тебе больше не нужна. Все команды ниже я прогнал на тестовом ролике.</p>
+</section><section class="card"><h2>Как читать команду</h2>
+<pre><code class="language-bash">ffmpeg -i вход.mp4 -vf &quot;фильтр видео&quot; -af &quot;фильтр звука&quot; -c:a copy выход.mp4
+</code></pre>
+<ul>
+<li><code>-i</code> — входной файл;</li>
+<li><code>-vf</code> — что сделать с картинкой, <code>-af</code> — что со звуком;</li>
+<li><code>-c:a copy</code> — звук не трогать (быстрее);</li>
+<li>последним идёт выходной файл. Если он уже есть, добавь <code>-y</code> (перезаписать).</li>
+</ul>
+<p>Mac/Linux: команды вставляй как есть. <strong>Windows (PowerShell):</strong> то же самое; кавычки используй двойные снаружи, одинарные внутри фильтра работают в PowerShell, но не в cmd — в cmd старайся обходиться без них.</p>
+</section><section class="card"><h2>1. Горизонтальное в вертикальное</h2>
+<p><strong>Вариант А: обрезать края (самый частый).</strong> Берём центр кадра.</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -vf &quot;crop=ih*9/16:ih,scale=1080:1920&quot; -c:a copy out.mp4
+</code></pre>
+<p>Если ты стоишь не по центру, сдвинь окно: <code>crop=ih*9/16:ih:x=200:y=0</code> (x — отступ слева в пикселях).</p>
+<p><strong>Вариант Б: размытый фон + видео по центру</strong> (когда нельзя терять края кадра: скринкасты, горизонтальные сцены).</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -filter_complex &quot;[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2&quot; -c:a copy out.mp4
+</code></pre>
+<p>В нашем скрипте это <code>--layout blur</code>, а обрезка — <code>--layout crop</code> (по умолчанию для горизонтального видео).</p>
+<figure><img src="img/l4_layouts.png" alt="Два способа сделать вертикаль: crop и blur." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Два способа сделать вертикаль: crop и blur.</figcaption></figure></section><section class="card"><h2>2. Зум-«наезд»</h2>
+<p>Чтобы ролик не был статичным, на каждой второй фразе приближаем кадр на 8–10%. Постоянный зум на весь ролик:</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -vf &quot;crop=iw/1.15:ih/1.15,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920&quot; -c:a copy out.mp4
+</code></pre>
+<p>Зум только на куске с 3-й по 6-ю секунду (скрипт делает именно так, только автоматически на нужных фразах):</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -vf &quot;scale=w='trunc(1080*(1+0.1*between(t,3,6))/2)*2':h='trunc(1920*(1+0.1*between(t,3,6))/2)*2':force_original_aspect_ratio=increase:eval=frame,crop=1080:1920&quot; -c:a copy out.mp4
+</code></pre>
+<p>Сила в скрипте — параметр <code>--zoom 0.08</code> (0 — выключить).</p>
+</section><section class="card"><h2>3. Звук: чистим и выравниваем</h2>
+<p>Лёгкая чистка голоса (убрать гул и шипение, чуть сжать динамику):</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -af &quot;highpass=f=80,afftdn=nf=-25,acompressor=threshold=-18dB:ratio=3&quot; -c:v copy out.mp4
+</code></pre>
+<p>Выровнять громкость под соцсети (около −14 LUFS):</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -af &quot;loudnorm=I=-14:TP=-1.5:LRA=11&quot; -c:v copy out.mp4
+</code></pre>
+<p>Это один проход, поэтому итог получается «около» цели, а не секунда в секунду. Для рилсов этого достаточно.</p>
+</section><section class="card"><h2>4. Музыка под голос</h2>
+<p>Тихая музыка (12% громкости), голос — главный:</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -i music.mp3 -filter_complex &quot;[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]&quot; -map 0:v -map &quot;[a]&quot; -c:v copy out.mp4
+</code></pre>
+<p>«Ducking» — музыка сама тише, когда ты говоришь:</p>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -i music.mp3 -filter_complex &quot;[1:a]volume=0.5[m];[m][0:a]sidechaincompress=threshold=0.03:ratio=10:attack=20:release=400[duck];[0:a][duck]amix=inputs=2:duration=first:dropout_transition=0[a]&quot; -map 0:v -map &quot;[a]&quot; -c:v copy out.mp4
+</code></pre>
+<p>Музыку бери из бесплатных библиотек, где разрешено коммерческое использование (YouTube Audio Library, Pixabay Music), или добавляй трек прямо в Instagram/CapCut при публикации — тогда права решает площадка.</p>
+</section><section class="card"><h2>5. Сжатие под Instagram</h2>
+<pre><code class="language-bash">ffmpeg -i in.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out.mp4
+</code></pre>
+<ul>
+<li><code>-crf</code> — качество: 18 почти без потерь и тяжёлый файл, 23 — золотая середина, 28 — уже заметно хуже. Скрипт использует 20.</li>
+<li><code>-pix_fmt yuv420p</code> — без этого на некоторых телефонах видео не откроется.</li>
+<li><code>-movflags +faststart</code> — видео начнёт играть сразу при загрузке.</li>
+<li>Формат для Reels: вертикально 9:16, 1080×1920, 30 fps, H.264 + AAC. Ограничения по длине и размеру Instagram иногда меняет — перед публикацией загляни в справку.</li>
+</ul>
+<p>Вес и качество не зависят друг от друга линейно: у меня на тестовом ролике настройка <code>crf 23</code> даже дала файл больше исходника, потому что исходник уже был сильно сжат. Проверяй размер файла сам, а не верь на слово.</p>
+<figure><img src="img/l4_probe.png" alt="ffprobe показывает размер кадра, длину и вес файла." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> ffprobe показывает размер кадра, длину и вес файла.</figcaption></figure></section><section class="card"><h2>6. Полезные мелочи</h2>
+<pre><code class="language-bash"># ускорить на 10% (звук тоже)
+ffmpeg -i in.mp4 -filter_complex &quot;[0:v]setpts=PTS/1.1[v];[0:a]atempo=1.1[a]&quot; -map &quot;[v]&quot; -map &quot;[a]&quot; out.mp4
+
+# вырезать кусок с 2-й по 10-ю секунду
+ffmpeg -ss 2 -to 10 -i in.mp4 -c:v libx264 -c:a aac out.mp4
+
+# склеить два файла одинакового формата
+printf &quot;file 'a.mp4'\nfile 'b.mp4'\n&quot; &gt; list.txt
+ffmpeg -f concat -safe 0 -i list.txt -c copy out.mp4
+
+# достать кадр для обложки (3-я секунда)
+ffmpeg -ss 3 -i in.mp4 -frames:v 1 cover.jpg
+
+# плавное появление и затухание
+ffmpeg -i in.mp4 -vf &quot;fade=t=in:st=0:d=0.4,fade=t=out:st=23.5:d=0.6&quot; -af &quot;afade=t=in:st=0:d=0.3,afade=t=out:st=23.5:d=0.6&quot; out.mp4
+</code></pre>
+<p>В Windows вместо <code>printf</code> создай <code>list.txt</code> в блокноте с двумя строками <code>file 'a.mp4'</code> и <code>file 'b.mp4'</code>.</p>
+<p>Полный список лежит в <code>bonuses/ffmpeg-cheatsheet.md</code>.</p>
+</section><section class="card"><h2>Частые ошибки</h2>
+<ul>
+<li><strong>«Unrecognized option» или «No such filter»</strong> — опечатка или старый ffmpeg. Обнови (<code>brew upgrade ffmpeg</code> / <code>winget upgrade Gyan.FFmpeg</code>).</li>
+<li><strong>Картинка растянулась</strong> — не хватило <code>force_original_aspect_ratio</code> и <code>crop</code>. Используй команды выше целиком.</li>
+<li><strong>Звук пропал</strong> — забыл <code>-map</code> или поставил <code>-an</code>. Проверь <code>-map 0:a</code>.</li>
+<li><strong>Файл не открывается на телефоне</strong> — добавь <code>-pix_fmt yuv420p</code>.</li>
+<li><strong>Видео «залипает» в начале</strong> — после склейки разных форматов. Склеивай файлы с одинаковыми настройками либо перекодируй обоих.</li>
+</ul>
+</section><section class="card hw"><h2>Домашка</h2>
+<ol>
+<li>Возьми любой горизонтальный ролик и сделай из него вертикаль двумя способами: crop и blur. Какой лучше смотрится?</li>
+<li>Сделай зум на нужный кусок и подложи тихую музыку.</li>
+<li>Сожми итог в двух вариантах (<code>crf 20</code> и <code>crf 26</code>) и сравни вес. Запиши размеры файлов и выбери вариант, который не заметно хуже на телефоне.</li>
+</ol>
+</section><section class="card"><h2>Что дальше</h2>
+<p>В уроке 5 берём готовый монтаж из скрипта и «доводим» его в CapCut или Instagram Edits: музыка, звуки, обложка, подпись.</p></section><section class="card check"><h2>✅ Мой чек-лист урока</h2><p class="muted">Отметки сохраняются в этом браузере.</p><ul class="cl"><li><label><input type="checkbox" data-k="l4_0"><span>Сделал вертикаль двумя способами (crop и blur)</span></label></li><li><label><input type="checkbox" data-k="l4_1"><span>Добавил зум на отдельные фразы</span></label></li><li><label><input type="checkbox" data-k="l4_2"><span>Выровнял громкость и убрал шум</span></label></li><li><label><input type="checkbox" data-k="l4_3"><span>Подложил тихую музыку</span></label></li><li><label><input type="checkbox" data-k="l4_4"><span>Сжал ролик и сравнил размер файлов</span></label></li></ul><div class="lp" id="lp4"></div></section><div class="pager"><a class="btn" href="lesson3.html">← Урок 3</a><a class="btn primary" href="lesson5.html">Урок 5 →</a></div></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script><script src="gate.js"></script></body></html>

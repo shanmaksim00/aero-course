@@ -1,0 +1,1 @@
+Шрифты сайта: Manrope и IBM Plex Mono — SIL Open Font License 1.1 (https://openfontlicense.org). Лежат здесь локально, внешние сервисы не подключаются.

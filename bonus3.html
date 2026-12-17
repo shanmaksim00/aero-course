@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Шпаргалка по ffmpeg — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,follow"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot" href="lesson1.html" title="1">1</a><a class="dot" href="lesson2.html" title="2">2</a><a class="dot" href="lesson3.html" title="3">3</a><a class="dot" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot cur" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div id="gate-body" hidden><div class="kick">Бонус 3 из 4</div><h1>Шпаргалка по ffmpeg</h1><section class="card"><p>Все команды проверены на тестовом ролике (ffmpeg 7.1). Заменяй <code>in.mp4</code> и <code>out.mp4</code> на свои файлы. Если выходной файл уже есть, добавь <code>-y</code>.</p>
+<h2>Размер и кадр</h2>
+<pre><code class="language-bash"># Центр кадра в вертикаль 9:16
+ffmpeg -i in.mp4 -vf &quot;crop=ih*9/16:ih,scale=1080:1920&quot; -c:a copy out.mp4
+
+# Сдвинуть окно кадра вправо на 200 px
+ffmpeg -i in.mp4 -vf &quot;crop=ih*9/16:ih:200:0,scale=1080:1920&quot; -c:a copy out.mp4
+
+# Вертикаль с размытым фоном
+ffmpeg -i in.mp4 -filter_complex &quot;[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2&quot; -c:a copy out.mp4
+
+# Статичный приближающий кадр на 15%
+ffmpeg -i in.mp4 -vf &quot;crop=iw/1.15:ih/1.15,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920&quot; -c:a copy out.mp4
+
+# Зум 10% на 3–6 секундах
+ffmpeg -i in.mp4 -vf &quot;scale=w='trunc(1080*(1+0.1*between(t,3,6))/2)*2':h='trunc(1920*(1+0.1*between(t,3,6))/2)*2':force_original_aspect_ratio=increase:eval=frame,crop=1080:1920&quot; -c:a copy out.mp4
+
+# Частота кадров 30
+ffmpeg -i in.mp4 -r 30 -c:a copy out.mp4
+</code></pre>
+<h2>Время и склейка</h2>
+<pre><code class="language-bash"># Вырезать с 2-й по 10-ю секунду
+ffmpeg -ss 2 -to 10 -i in.mp4 -c:v libx264 -c:a aac out.mp4
+
+# Ускорить на 10%
+ffmpeg -i in.mp4 -filter_complex &quot;[0:v]setpts=PTS/1.1[v];[0:a]atempo=1.1[a]&quot; -map &quot;[v]&quot; -map &quot;[a]&quot; out.mp4
+
+# Склеить файлы (одинаковый формат); list.txt содержит строки: file 'a.mp4'
+ffmpeg -f concat -safe 0 -i list.txt -c copy out.mp4
+
+# Плавные вход и выход
+ffmpeg -i in.mp4 -vf &quot;fade=t=in:st=0:d=0.4,fade=t=out:st=23.5:d=0.6&quot; -af &quot;afade=t=in:st=0:d=0.3,afade=t=out:st=23.5:d=0.6&quot; out.mp4
+</code></pre>
+<h2>Субтитры</h2>
+<pre><code class="language-bash"># Вжечь SRT (запускай из папки с файлами)
+ffmpeg -i in.mp4 -vf &quot;subtitles=subs.srt:force_style='FontName=Arial,FontSize=18,Bold=1,Outline=2,Alignment=2,MarginV=40'&quot; -c:a copy out.mp4
+
+# Вжечь ASS (стиль внутри файла)
+ffmpeg -i in.mp4 -vf &quot;subtitles=subs.ass&quot; -c:a copy out.mp4
+</code></pre>
+<h2>Звук</h2>
+<pre><code class="language-bash"># Выровнять громкость (~-14 LUFS)
+ffmpeg -i in.mp4 -af &quot;loudnorm=I=-14:TP=-1.5:LRA=11&quot; -c:v copy out.mp4
+
+# Убрать гул и шипение, чуть сжать динамику
+ffmpeg -i in.mp4 -af &quot;highpass=f=80,afftdn=nf=-25,acompressor=threshold=-18dB:ratio=3&quot; -c:v copy out.mp4
+
+# Музыка тихо под голосом
+ffmpeg -i in.mp4 -i music.mp3 -filter_complex &quot;[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]&quot; -map 0:v -map &quot;[a]&quot; -c:v copy out.mp4
+
+# Музыка тише, когда говоришь (ducking)
+ffmpeg -i in.mp4 -i music.mp3 -filter_complex &quot;[1:a]volume=0.5[m];[m][0:a]sidechaincompress=threshold=0.03:ratio=10:attack=20:release=400[duck];[0:a][duck]amix=inputs=2:duration=first:dropout_transition=0[a]&quot; -map 0:v -map &quot;[a]&quot; -c:v copy out.mp4
+
+# Вытащить звук для whisper / клона голоса
+ffmpeg -i in.mp4 -vn -ac 1 -ar 16000 audio.wav
+
+# Заменить звук (озвучка из ElevenLabs)
+ffmpeg -i in.mp4 -i voice.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest out.mp4
+</code></pre>
+<h2>Наложения</h2>
+<pre><code class="language-bash"># Логотип справа сверху
+ffmpeg -i in.mp4 -i logo.png -filter_complex &quot;[1:v]scale=200:-1[l];[0:v][l]overlay=W-w-40:40&quot; -c:a copy out.mp4
+
+# Вставка-видео с 4-й по 7-ю секунду
+ffmpeg -i in.mp4 -i insert.mp4 -filter_complex &quot;[1:v]scale=1920:1080,setpts=PTS-STARTPTS+4/TB[i];[0:v][i]overlay=enable='between(t,4,7)':eof_action=pass[v]&quot; -map &quot;[v]&quot; -map 0:a -c:a copy out.mp4
+</code></pre>
+<h2>Сжатие и форматы</h2>
+<pre><code class="language-bash"># Универсально для Instagram
+ffmpeg -i in.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out.mp4
+
+# Меньше места (H.265, не везде открывается)
+ffmpeg -i in.mp4 -c:v libx265 -crf 26 -tag:v hvc1 -c:a aac out.mp4
+
+# Обложка из 3-й секунды
+ffmpeg -ss 3 -i in.mp4 -frames:v 1 cover.jpg
+
+# Короткая гифка
+ffmpeg -ss 1 -t 3 -i in.mp4 -vf &quot;fps=12,scale=480:-1&quot; out.gif
+</code></pre>
+<h2>Информация о файле</h2>
+<pre><code class="language-bash">ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of default=nw=1 in.mp4
+</code></pre>
+<h2>auto-editor</h2>
+<pre><code class="language-bash">auto-editor in.mp4 --preview                                                   # посмотреть, что вырежет
+auto-editor in.mp4 --edit audio:threshold=-30dB --margin 0.15s,0.2s -o out.mp4 --no-open
+auto-editor in.mp4 --when-silent speed:6 -o out.mp4 --no-open                  # ускорить паузы
+auto-editor in.mp4 --cut-out 12s,15.5s -o out.mp4 --no-open                    # вырезать кусок
+auto-editor in.mp4 --edit audio:threshold=-30dB -ex premiere -o project        # проект для Premiere
+</code></pre>
+<p>Форматы <code>-ex</code>: <code>premiere</code>, <code>resolve</code>, <code>final-cut-pro</code>, <code>shotcut</code>, <code>kdenlive</code>.</p>
+<h2>Три правила, которые спасают нервы</h2>
+<ol>
+<li>Не перезаписывай исходник. Всегда пиши результат в новый файл.</li>
+<li>Ошибка? Читай <strong>последние</strong> строки: причина обычно там.</li>
+<li>Пробелы в путях — бери путь в кавычки.</li>
+</ol></section><div class="pager"><a class="btn" href="bonus2.html">← Бонус 2</a><a class="btn primary" href="bonus4.html">Бонус 4 →</a></div></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script><script src="gate.js"></script></body></html>

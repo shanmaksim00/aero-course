@@ -1,0 +1,174 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Субтитры по словам — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,follow"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot" href="lesson1.html" title="1">1</a><a class="dot" href="lesson2.html" title="2">2</a><a class="dot cur" href="lesson3.html" title="3">3</a><a class="dot" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div id="gate-body" hidden><div class="kick">Урок 3 из 8 · 25 минут</div><h1>Субтитры по словам: whisper + ffmpeg</h1><div class="player"><div class="ph">🎧 Голосовое к уроку</div><audio controls preload="metadata" src="audio/03_subtitry-po-slovam.mp3"></audio><div class="pn">Если звука нет: файл лежит в папке <code>audio/03_subtitry-po-slovam.mp3</code></div><details><summary>Текст голосового</summary><p class="tr">Сколько роликов ты смотришь со звуком? Я — почти ни одного. Метро, работа, очередь какая-нибудь... Так что субтитры — это даже не красота, а способ вообще быть увиденным.</p><p class='tr'>Нужны те самые, где слова подсвечиваются в такт речи, как в караоке. За это отвечает фастер-виспер — нейросеть, которая записывает не просто текст, а время начала каждого слова. И она работает прямо у тебя на компьютере. Ничего никуда не уходит, ничего не платится.</p><p class='tr'>Дальше наш скрипт собирает слова в куски по два-четыре штуки и рисует субтитры. Слово, которое звучит сейчас, меняет цвет и чуть подпрыгивает. А эф-эф-эм-пэг вшивает это прямо в картинку, и видно везде: в инстаграме, в шортсах, в тиктоке.</p><p class='tr'>Про модели. Самую маленькую не бери, она путает слова, ну прямо сильно. Начни с «смол», для большинства роликов хватает.</p><p class='tr'>Компьютер мощный и в речи куча терминов? Тогда пробуй модель побольше. В первый раз она скачается, минуты несколько, потом лежит у тебя.</p><p class='tr'>Ошибки будут. Особенно в именах и названиях, тут никуда. Часто повторяемые слова можно вписать в настройки, и она начнёт узнавать их лучше.</p><p class='tr'>А ещё можно открыть файл с расшифровкой, поправить слово руками и пересобрать ролик за пару секунд. Заново ничего не распознаётся. Вот это приятно.</p><p class='tr'>Стиль тоже настраивается: цвет подсветки, размер, сколько слов на экране. Есть три готовых пресета, бери любой. Только не опускай субтитры слишком низко, их закроют кнопки инстаграма. В пресетах они уже чуть приподняты.</p><p class='tr'>Домашка. Прогони ролик на двух моделях, исправь три ошибки в расшифровке и сделай два стиля. И выбери тот, что лучше читается. С телефона, не с монитора, это важно.</p></details></div><section class="intro"><blockquote>
+<p>Результат: ролик с «караоке»-субтитрами — слова появляются в такт речи, а текущее слово подсвечивается. Бесплатно, без CapCut и подписок.
+Время: 40 минут.</p>
+</blockquote>
+</section><section class="card"><h2>Как это устроено (по-простому)</h2>
+<ol>
+<li><strong>faster-whisper</strong> слушает звук и записывает: что сказано и когда начиналось каждое слово. Это быстрая версия модели распознавания речи whisper, работает на твоём процессоре.</li>
+<li>Наш скрипт собирает из слов короткие куски по 2–4 слова и пишет файл субтитров формата ASS (там можно задать шрифт, цвет, обводку и подсветку отдельного слова).</li>
+<li><strong>ffmpeg</strong> «вжигает» эти субтитры в картинку — они становятся частью видео и видны везде: в Instagram, Shorts, TikTok.</li>
+</ol>
+</section><section class="card step"><h2><span class="stepn">1</span>Шаг 1. Только расшифровка (чтобы понять, что она умеет)</h2>
+<pre><code class="language-bash">python transcribe.py raw_cut.mp4 --model small
+</code></pre>
+<p>Ты увидишь строки вида «[ 1.04 -&gt; 5.06 ] текст» и под ними каждое слово с временем. Рядом появятся файлы <code>raw_cut.srt</code> (обычные субтитры) и <code>raw_cut.txt</code> (просто текст).</p>
+<h3>Какую модель брать</h3>
+<table>
+<thead>
+<tr>
+<th>Модель</th>
+<th>Вес</th>
+<th>Скорость</th>
+<th>Качество на русском</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tiny</td>
+<td>~75 МБ</td>
+<td>самая быстрая</td>
+<td>сильно путает слова. Только для проверки</td>
+</tr>
+<tr>
+<td>base</td>
+<td>~140 МБ</td>
+<td>быстро</td>
+<td>так себе</td>
+</tr>
+<tr>
+<td><strong>small</strong></td>
+<td>~460 МБ</td>
+<td>норм</td>
+<td><strong>хороший старт</strong>, хватает для 90% роликов</td>
+</tr>
+<tr>
+<td>medium</td>
+<td>~1.5 ГБ</td>
+<td>медленнее</td>
+<td>лучше с именами и терминами</td>
+</tr>
+<tr>
+<td>large-v3</td>
+<td>~3 ГБ</td>
+<td>медленно на процессоре</td>
+<td>лучшее качество</td>
+</tr>
+</tbody>
+</table>
+<p>Реально по скорости: на моём тестовом ролике в 16 секунд модель small отработала за несколько секунд на обычном 8-ядерном процессоре. На ноутбуке минута видео — это ориентировочно от 10 секунд до пары минут, зависит от процессора. Цифры у тебя могут отличаться — просто засеки сам.</p>
+<p>Смена модели: <code>python montage.py raw.mp4 --model medium</code> или строка <code>model = medium</code> в <code>config.ini</code>.</p>
+</section><section class="card step"><h2><span class="stepn">2</span>Шаг 2. Полный проход: субтитры и вертикальный кадр</h2>
+<pre><code class="language-bash">python montage.py raw.mp4
+</code></pre>
+<p>Что в итоге: <code>raw_reel.mp4</code> (1080×1920 с вшитыми субтитрами) и <code>raw_reel.srt</code> (те же субтитры отдельным файлом). Рабочие файлы — в папке <code>raw_work/</code>.</p>
+<figure><img src="img/l3_montage.png" alt="Шаги 4–5 монтажёра: субтитры и рендер." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Шаги 4–5 монтажёра: субтитры и рендер.</figcaption></figure><figure><img src="img/l3_frame.png" alt="Результат: слова подсвечиваются в такт речи." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Результат: слова подсвечиваются в такт речи.</figcaption></figure></section><section class="card step"><h2><span class="stepn">3</span>Шаг 3. Правим ошибки распознавания</h2>
+<p>Whisper иногда ошибается в именах, названиях сервисов и сленге. Три способа победить:</p>
+<p><strong>1. Подсказка в config.ini.</strong> Впиши слова, которые ты часто произносишь:</p>
+<pre><code>[whisper]
+prompt = CapCut, ElevenLabs, Instagram, Reels, ChatGPT, DeepSeek, Максим
+</code></pre>
+<p><strong>2. Модель получше.</strong> Поменяй <code>small</code> на <code>medium</code>, если у тебя не слабый компьютер.</p>
+<p><strong>3. Правка руками, без перезапуска расшифровки.</strong> Открой <code>raw_work/words.json</code> в любом редакторе (хоть в блокноте), найди неправильное слово в поле <code>"w"</code> и поправь. Сохрани и запусти:</p>
+<pre><code class="language-bash">python montage.py raw.mp4 --reuse
+</code></pre>
+<p>Скрипт пропустит резку и расшифровку, возьмёт твой исправленный текст и просто пересоберёт видео за секунды. Крутить настройки субтитров можно так же быстро.</p>
+</section><section class="card step"><h2><span class="stepn">4</span>Шаг 4. Стиль субтитров</h2>
+<p>Всё в блоке <code>[subtitles]</code> файла <code>config.ini</code>. Подборка того, что чаще всего меняют:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Что делает</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>font</code></td>
+<td>шрифт (должен быть на компьютере; на Mac/Windows есть Arial)</td>
+<td><code>Arial</code></td>
+</tr>
+<tr>
+<td><code>font_size</code></td>
+<td>размер</td>
+<td><code>78</code> (меньше — спокойнее, больше — громче)</td>
+</tr>
+<tr>
+<td><code>words_per_chunk</code></td>
+<td>сколько слов сразу на экране</td>
+<td><code>2</code> — динамично, <code>4</code> — спокойно</td>
+</tr>
+<tr>
+<td><code>highlight</code></td>
+<td>цвет текущего слова без решётки</td>
+<td><code>FFD400</code> жёлтый, <code>00E5FF</code> бирюзовый</td>
+</tr>
+<tr>
+<td><code>margin_bottom</code></td>
+<td>отступ от низа</td>
+<td><code>520</code>: нижние ~400 px закрывает интерфейс Instagram</td>
+</tr>
+<tr>
+<td><code>uppercase</code></td>
+<td>ЗАГЛАВНЫЕ</td>
+<td><code>true</code> / <code>false</code></td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>слово слегка подпрыгивает</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p>Готовые пресеты лежат в <code>presets/</code>: <code>neon.ini</code>, <code>calm.ini</code>, <code>fast.ini</code>. Запуск:</p>
+<pre><code class="language-bash">python montage.py raw.mp4 -c presets/neon.ini
+</code></pre>
+<p>Свой шрифт: положи <code>.ttf</code> в папку <code>fonts/</code> рядом, пропиши в конфиге <code>fonts_dir = fonts</code> и название шрифта в <code>font</code>. Название — то, что ты видишь в системе (например, Montserrat ExtraBold), а не имя файла. Если не уверен — проверь, что шрифт содержит кириллицу, иначе вместо букв будут квадраты. Шрифты с лицензией «бесплатно для коммерческого использования» бери на Google Fonts.</p>
+</section><section class="card step"><h2><span class="stepn">5</span>Шаг 5. То же самое руками через ffmpeg (чтобы понимать, что происходит)</h2>
+<p>Если у тебя уже есть <code>subs.srt</code>, вшить обычные субтитры можно одной командой:</p>
+<pre><code class="language-bash">ffmpeg -i video.mp4 -vf &quot;subtitles=subs.srt:force_style='FontName=Arial,FontSize=18,Bold=1,Outline=2,Alignment=2,MarginV=40'&quot; -c:a copy out.mp4
+</code></pre>
+<p>Размер шрифта у SRT считается в другой шкале (около 288 пикселей по высоте), поэтому цифры там маленькие. А «караоке» с подсветкой слов даёт только ASS — его и делает наш скрипт.</p>
+<p><strong>Windows, важно.</strong> В командной строке (cmd) одинарные кавычки внутри фильтра ломаются. Самое надёжное — запускать команду из папки, где лежат видео и <code>subs.srt</code>, и писать файлы без путей, как выше. Наш скрипт этот вопрос уже решает сам.</p>
+</section><section class="card step"><h2><span class="stepn">6</span>Шаг 6. Нужны субтитры отдельно, без вшивания</h2>
+<p>Для CapCut или Edits:</p>
+<pre><code class="language-bash">python montage.py raw.mp4 --no-subs
+</code></pre>
+<p>А файл <code>.srt</code> возьми из прошлого прогона (<code>raw_reel.srt</code>) и импортируй в CapCut через «Субтитры → Импорт».</p>
+</section><section class="card"><h2>Частые ошибки</h2>
+<ul>
+<li><strong>Вместо букв квадраты</strong> — у шрифта нет кириллицы. Возьми Arial или другой русский шрифт.</li>
+<li><strong>Субтитры налезают на кнопки Instagram</strong> — увеличь <code>margin_bottom</code> (например, до 600).</li>
+<li><strong>Whisper «придумал» фразу в тишине</strong> — это бывает; в скрипте включён фильтр голоса, но если случилось, удали слово в <code>words.json</code> и запусти с <code>--reuse</code>.</li>
+<li><strong>Слова чуть опаздывают</strong> — не страшно; на некоротких склейках бывает сдвиг в 0.1 с. Если заметно, пересобери после правки порога в уроке 2.</li>
+<li><strong>Ошибка про metadata_errors</strong> — слишком новая библиотека av: <code>pip install "av&gt;=14,&lt;16"</code>.</li>
+<li><strong>Долго качает модель</strong> — один раз. Дальше она лежит на диске.</li>
+</ul>
+</section><section class="card hw"><h2>Домашка</h2>
+<ol>
+<li>Прогони свой ролик с моделью <code>small</code>, потом с <code>medium</code> — сравни, что распозналось лучше.</li>
+<li>Исправь 3 ошибки в <code>words.json</code> и пересобери с <code>--reuse</code>.</li>
+<li>Сделай 2 варианта стиля: один из <code>presets/</code> и один свой (поменяй цвет, размер, слова в куске). Сохрани оба и выбери тот, который лучше читается с телефона.</li>
+</ol>
+</section><section class="card"><h2>Что дальше</h2>
+<p>Урок 4 — вертикальный кадр, зум «наезд», звук и сжатие. Научимся делать то, что скрипт делает внутри, руками, чтобы ты мог всё поменять под себя.</p></section><section class="card check"><h2>✅ Мой чек-лист урока</h2><p class="muted">Отметки сохраняются в этом браузере.</p><ul class="cl"><li><label><input type="checkbox" data-k="l3_0"><span>Прогнал расшифровку на модели small</span></label></li><li><label><input type="checkbox" data-k="l3_1"><span>Получил ролик с субтитрами по словам</span></label></li><li><label><input type="checkbox" data-k="l3_2"><span>Поправил минимум три слова в расшифровке</span></label></li><li><label><input type="checkbox" data-k="l3_3"><span>Попробовал два стиля (пресета) субтитров</span></label></li><li><label><input type="checkbox" data-k="l3_4"><span>Проверил субтитры на экране телефона</span></label></li></ul><div class="lp" id="lp3"></div></section><div class="pager"><a class="btn" href="lesson2.html">← Урок 2</a><a class="btn primary" href="lesson4.html">Урок 4 →</a></div></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script><script src="gate.js"></script></body></html>

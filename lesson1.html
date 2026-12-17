@@ -1,0 +1,165 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ставим монтажёра и снимаем нормальный исходник — ИИ-монтаж рилсов</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><nav class="dots"><a class="dot cur" href="lesson1.html" title="1">1</a><a class="dot" href="lesson2.html" title="2">2</a><a class="dot" href="lesson3.html" title="3">3</a><a class="dot" href="lesson4.html" title="4">4</a><a class="dot" href="lesson5.html" title="5">5</a><a class="dot" href="lesson6.html" title="6">6</a><a class="dot" href="lesson7.html" title="7">7</a><a class="dot" href="lesson8.html" title="8">8</a><a class="dot" href="bonus1.html" title="Б1">Б1</a><a class="dot" href="bonus2.html" title="Б2">Б2</a><a class="dot" href="bonus3.html" title="Б3">Б3</a><a class="dot" href="bonus4.html" title="Б4">Б4</a></nav><div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt">0%</span></div></header>
+<main><div class="kick">Урок 1 из 8 · 30–40 минут</div><h1>Ставим монтажёра и снимаем нормальный исходник</h1><div class="player"><div class="ph">🎧 Голосовое к уроку</div><audio controls preload="metadata" src="audio/01_podgotovka-i-ishodnik.mp3"></audio><div class="pn">Если звука нет: файл лежит в папке <code>audio/01_podgotovka-i-ishodnik.mp3</code></div><details><summary>Текст голосового</summary><p class="tr">Короче, установка. Она самая нудная, сразу говорю... ну надо поставить эф-эф-эм-пэг, питон, пару библиотек — и всё это ради того, чтобы потом было нормально. Потерпи.</p><p class='tr'>Зачем вообще? Слушай, я не хочу, чтобы ты сидел на подписках. Сегодня нейронка есть, завтра подорожала, послезавтра тебя заблокировали — и привет. Поэтому монтажёр мы собираем у тебя на компе. Бесплатный. Паузы режет сам, дубли сам, субтитры по словам ставит, вертикаль делает. Видеокарта не нужна. Вообще. Обычного процессора хватает.</p><p class='tr'>Установщик я написал, он и на маке, и на винде почти всё делает сам. Ты запускаешь — потом смотришь, везде ли зелёные галочки. Если где-то красное, то под ним написано, что делать. Не пугайся. У меня в первый раз тоже что-то не встало, я полчаса сидел, искал, в чём дело... а там ерунда какая-то была.</p><p class='tr'>Теперь вот что важнее любых программ — исходник. Монтажёр не волшебник, понимаешь? Звук плохой — красиво он не сделает. Говори поближе к микрофону, подальше от эха, от холодильника этого гудящего. Свет спереди, не за спиной. Снимай вертикально. Всё.</p><p class='tr'>И ещё. Говори фразами. Мысль, вдох, пауза, следующая мысль. Паузы он сам вырежет. А если запнулся — не, не бормочи дальше, а скажи всю фразу заново, с начала. Он найдёт два похожих дубля и оставит последний, в общем...</p><p class='tr'>Домашка короткая. Ставишь всё, добиваешься зелёных галочек и снимаешь сырой ролик секунд на сорок. Специально сделай пару длинных пауз и один раз повтори фразу. Иначе резать будет нечего, а потом ты... ну ты понял. А если с первого раза не вышло, нормально. Тут застрять проще всего, дальше легче пойдёт.</p></details></div><section class="intro"><blockquote>
+<p>Результат урока: на твоём компьютере работает личный ИИ-монтажёр, а на телефоне лежит сырой ролик, который ему не стыдно показать.
+Время: 30–40 минут (из них 10 — скачивание и установка).</p>
+</blockquote>
+</section><section class="card"><h2>Что мы вообще строим</h2>
+<p>Короче, смотри. Большинство «ИИ-монтажёров» в интернете — это подписка на чужую нейронку, которая сегодня есть, а завтра подорожала или тебя заблокировали. Мы сделаем иначе: <strong>свой монтажёр на твоём компьютере</strong>, бесплатный и без подписок. Он умеет:</p>
+<ol>
+<li>вырезать паузы и «эээ» (auto-editor);</li>
+<li>вырезать дубли, когда ты сказал фразу, запнулся и повторил;</li>
+<li>понимать, что ты сказал, по каждому слову (faster-whisper — расшифровка речи, работает прямо у тебя на компьютере);</li>
+<li>рисовать субтитры, где подсвечивается слово, которое звучит прямо сейчас;</li>
+<li>собирать вертикальное видео 1080×1920 для Reels, Shorts и TikTok (ffmpeg).</li>
+</ol>
+<p>Ни Claude, ни ChatGPT, ни облако для монтажа не нужны. Нейронки (ChatGPT или DeepSeek) мы подключим только для сценария и хуков, и там хватает бесплатной версии.</p>
+</section><section class="card"><h2>Что понадобится</h2>
+<table>
+<thead>
+<tr>
+<th>Что</th>
+<th>Зачем</th>
+<th>Стоит ли денег</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Компьютер Mac или Windows (ноутбук на 8 ГБ памяти потянет)</td>
+<td>Здесь живёт монтажёр</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>~3 ГБ свободного места</td>
+<td>Программы и модель расшифровки</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Телефон с камерой</td>
+<td>Снимать исходники</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Папка <code>tools/</code> из архива с курсом</td>
+<td>Скрипты монтажёра</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Интернет</td>
+<td>Один раз скачать программы и модель</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<p>Видеокарта не нужна. Всё работает на процессоре.</p>
+</section><section class="card step"><h2><span class="stepn">1</span>Шаг 1. Установка на Mac</h2>
+<p>Открой программу «Терминал» (Cmd+Пробел, напиши «Терминал»). Дальше копируй команды по одной.</p>
+<ol>
+<li>Если не стоит Homebrew (менеджер программ), поставь его с сайта brew.sh — там одна команда. Проверка:</li>
+</ol>
+<pre><code class="language-bash">brew --version
+</code></pre>
+<ol start="2">
+<li>Распакуй архив с курсом, например на рабочий стол (внутри будет папка <code>tools</code>), и запусти установщик:</li>
+</ol>
+<pre><code class="language-bash">cd ~/Desktop/tools
+bash install_mac.sh
+</code></pre>
+<p>Скрипт поставит ffmpeg и Python, создаст папку <code>~/montazhnik</code>, внутри неё виртуальное окружение (изолированное место для программ, ничего не сломает в системе) и поставит auto-editor с faster-whisper.</p>
+<blockquote>
+<p><strong>На Intel-маке установка идёт долго.</strong> Brew собирает python@3.12 из исходников — это 5–15 минут. Это нормально: терминал может долго молчать, но он не завис. Прерывать нельзя — не закрывай окно и не жми Ctrl+C.</p>
+</blockquote>
+<ol start="3">
+<li>Каждый раз перед работой включай окружение:</li>
+</ol>
+<pre><code class="language-bash">cd ~/montazhnik
+source .venv/bin/activate
+</code></pre>
+<p>В начале строки появится <code>(.venv)</code> — значит, всё включено.</p>
+<p>Если хочешь руками, без скрипта:</p>
+<pre><code class="language-bash">brew install ffmpeg python@3.12
+mkdir -p ~/montazhnik &amp;&amp; cd ~/montazhnik
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+</code></pre>
+<p>(файлы из <code>tools</code> положи в <code>~/montazhnik</code>).</p>
+<figure><img src="img/l1_mac.png" alt="Открываем Терминал: ⌘ + Пробел, пишем Terminal, Enter." loading="lazy"><figcaption><span class="badge sch">схема</span> Открываем Терминал: ⌘ + Пробел, пишем Terminal, Enter.</figcaption></figure><figure><img src="img/l1_tree.png" alt="Что лежит в архиве и какой файл запускать." loading="lazy"><figcaption><span class="badge sch">схема</span> Что лежит в архиве и какой файл запускать.</figcaption></figure></section><section class="card step"><h2><span class="stepn">1</span>Шаг 1 (Windows). Установка</h2>
+<p>Открой PowerShell (Пуск → напиши «PowerShell»).</p>
+<pre><code class="language-powershell">winget install -e --id Gyan.FFmpeg
+winget install -e --id Python.Python.3.12
+</code></pre>
+<p><strong>Закрой PowerShell и открой новый</strong> — иначе ffmpeg не появится в системе. Дальше:</p>
+<pre><code class="language-powershell">cd $env:USERPROFILE
+mkdir montazhnik
+cd montazhnik
+# сюда скопируй содержимое папки tools из архива
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+</code></pre>
+<p>Если PowerShell ругается «выполнение сценариев отключено», выполни один раз:</p>
+<pre><code class="language-powershell">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+</code></pre>
+<p>Либо открой обычную командную строку (cmd) и активируй так: <code>.venv\Scripts\activate.bat</code>.</p>
+<figure><img src="img/l1_win.png" alt="Windows: Пуск → PowerShell." loading="lazy"><figcaption><span class="badge sch">схема</span> Windows: Пуск → PowerShell.</figcaption></figure></section><section class="card step"><h2><span class="stepn">2</span>Шаг 2. Проверяем, что всё встало</h2>
+<pre><code class="language-bash">python check_setup.py
+</code></pre>
+<p>Должны быть зелёные галочки на всё: Python, ffmpeg, libass (это то, что рисует субтитры), ffprobe, auto-editor, faster-whisper, PyAV. Если красное, под ним написано, что делать.</p>
+<figure><img src="img/l1_check.png" alt="Так выглядит успешная проверка. Красных крестиков быть не должно." loading="lazy"><figcaption><span class="badge real">реальный вывод</span> Так выглядит успешная проверка. Красных крестиков быть не должно.</figcaption></figure></section><section class="card step"><h2><span class="stepn">3</span>Шаг 3. Пробный запуск без своего видео</h2>
+<p>Чтобы убедиться, что монтажёр жив, возьми любой ролик, где ты говоришь в камеру. Даже 15 секунд. Положи его в <code>~/montazhnik</code> и запусти:</p>
+<pre><code class="language-bash">python montage.py мой_ролик.mp4
+</code></pre>
+<p>В первый раз он скачает модель расшифровки речи (около 460 МБ для модели small) — это нормально, один раз. Результат появится рядом: <code>мой_ролик_reel.mp4</code>. Открой и посмотри. Если там вертикальное видео с субтитрами — урок уже наполовину сдан.</p>
+</section><section class="card step"><h2><span class="stepn">4</span>Шаг 4. Как снимать исходник, чтобы монтаж был лёгким</h2>
+<p>Монтажёр не волшебник: он улучшает хороший исходник и не вытянет плохой. Пять правил, которые я проверил на своих роликах.</p>
+<ol>
+<li><strong>Звук важнее картинки.</strong> Говори близко к телефону (20–30 см), в комнате без эха. Выключи вентилятор и холодильник. Если есть петличка — отлично, нет — тоже нормально.</li>
+<li><strong>Свет спереди.</strong> Окно перед тобой, а не за спиной.</li>
+<li><strong>Снимай вертикально</strong>, 1080p, 30 кадров. 4K для рилсов не нужен, только тормозит.</li>
+<li><strong>Говори фразами и делай паузу между ними.</strong> Сказал мысль — вдохнул — следующая. Паузы монтажёр вырежет, а вот каша из слов без пауз режется плохо.</li>
+<li><strong>Ошиблся — повтори всю фразу с начала.</strong> Не бормочи поверх. Монтажёр найдёт два почти одинаковых дубля и оставит последний. Если хочешь подстраховаться, перед повтором скажи «дубль» — потом будет легче найти руками.</li>
+</ol>
+<p>Ещё мелочи: первое слово в первую секунду (без «Ну что, друзья, всем привет»), смотри в камеру, ролик 20–45 секунд.</p>
+</section><section class="card step"><h2><span class="stepn">5</span>Шаг 5. Порядок в папках</h2>
+<pre><code>montazhnik/
+  montage.py, config.ini ...      (инструменты)
+  proekty/
+    01_pervyj-ролик/
+      raw.mp4                      (исходник)
+</code></pre>
+<p>Одна папка — один ролик. Тогда рабочие файлы и итог не перемешаются.</p>
+</section><section class="card"><h2>Частые ошибки</h2>
+<ul>
+<li><strong>«command not found: python»</strong> на Mac — ты не включил окружение. Выполни <code>source .venv/bin/activate</code> в папке <code>~/montazhnik</code>.</li>
+<li><strong>«ffmpeg не найден»</strong> на Windows — не открыл новое окно PowerShell после установки.</li>
+<li><strong>Ошибка про <code>metadata_errors</code> при запуске расшифровки</strong> — поставилась слишком свежая библиотека av. Лечится: <code>pip install "av&gt;=14,&lt;16"</code> (в нашем <code>requirements.txt</code> это уже учтено).</li>
+<li><strong>Модель качается бесконечно</strong> — проверь интернет; докачка продолжится при повторном запуске.</li>
+<li><strong>Скрипт пишет, что нет речи</strong> — в исходнике нет звука или он слишком тихий. Проверь воспроизведением.</li>
+</ul>
+</section><section class="card hw"><h2>Домашка</h2>
+<ol>
+<li>Поставь монтажёр и пройди <code>check_setup.py</code> до зелёных галочек.</li>
+<li>Сними <strong>сырой ролик 40–60 секунд</strong>: ты говоришь в камеру на любую тему (например, «3 причины начать делать рилсы»). Специально сделай 2–3 паузы подольше и один раз повтори фразу.</li>
+<li>Положи в <code>proekty/01_pervyj-rolik/raw.mp4</code> и сделай скриншот зелёного <code>check_setup.py</code> — это твоя отметка «установка готова».</li>
+</ol>
+</section><section class="card"><h2>Что дальше</h2>
+<p>В уроке 2 мы вырежем из этого ролика паузы и дубли, и ты увидишь, насколько короче и бодрее станет ролик (например, 55 секунд превращаются в 35, у каждого по-разному).</p></section><section class="card check"><h2>✅ Мой чек-лист урока</h2><p class="muted">Отметки сохраняются в этом браузере.</p><ul class="cl"><li><label><input type="checkbox" data-k="l1_0"><span>Поставил программы (install_mac.sh или install_windows.ps1)</span></label></li><li><label><input type="checkbox" data-k="l1_1"><span>check_setup.py показывает зелёные галочки</span></label></li><li><label><input type="checkbox" data-k="l1_2"><span>Прогнал тестовый ролик — свой или из make_sample.sh</span></label></li><li><label><input type="checkbox" data-k="l1_3"><span>Снял свой сырой ролик на 40–60 секунд (с паузами и одним повтором)</span></label></li><li><label><input type="checkbox" data-k="l1_4"><span>Разложил папки: один ролик — одна папка</span></label></li></ul><div class="lp" id="lp1"></div></section><div class="pager"><a class="btn" href="index.html">← Оглавление</a><a class="btn primary" href="lesson2.html">Урок 2 →</a></div></main>
+<footer class="site-foot">
+<section class="price-card" id="price">
+  <!-- оплата: Tribute, ссылка web.tribute.tg/p/ObU -->
+  <h2>Сколько стоит</h2>
+  <div class="price-card__row"><span class="price-card__sum">2 490 ₽</span><span>доступ навсегда</span></div>
+  <ul>
+    <li>8 уроков, 4 бонуса, голосовые и тексты — всё сразу после оплаты</li>
+    <li>Монтажёр, установщики Mac/Windows, PDF-гид, пакет промптов</li>
+    <li>Обновления бесплатно, без подписки и без списаний</li>
+  </ul>
+  <p class="price-card__no"><b>Чего не будет:</b> личных консультаций, проверки домашки, обещаний охватов.</p>
+  <a class="btn primary" href="https://web.tribute.tg/p/ObU" rel="noopener">Купить доступ</a>
+  <p class="price-card__small">Оплата подключается. Пока пиши на <a href="https://t.me/marcyfapsii">@marcyfapsii</a> — вышлю доступ вручную.</p>
+</section>
+<div class="foot-meta"><a class="logo" href="index.html"><i></i><span>ИИ-монтаж <b>рилсов</b></span></a><a href="downloads/ai-montage-guide.pdf">PDF-гайд</a><a href="https://t.me/marcyfapsii">@marcyfapsii</a><p class="foot-note">Прогресс хранится в браузере.</p></div>
+</footer>
+<div id="lb" onclick="this.classList.remove('on')"><img id="lbimg"></div>
+<script>window.COUNTS={"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5, "8": 5};</script><script src="app.js"></script></body></html>
