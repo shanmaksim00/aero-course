@@ -23,7 +23,7 @@
       '<input id="gate-code" placeholder="Код доступа" autocomplete="off" spellcheck="false">' +
       '<button id="gate-go" class="btn primary" type="button">Открыть</button>' +
       '<p id="gate-err" class="gate-err" hidden>Код не подошёл. Проверь раскладку и попробуй снова.</p>' +
-      '<p class="muted">Нет кода? <a href="https://t.me/tribute/app?startapp=pObU" target="_blank" rel="noopener">Купить доступ</a> · 2 490 ₽</p>';
+      '<p class="muted">Нет кода? <a href="https://t.me/tribute/app?startapp=pOpq" target="_blank" rel="noopener">Купить доступ</a> · 2 490 ₽</p>';
     document.querySelector('main').prepend(g);
     var inp = document.getElementById('gate-code');
     document.getElementById('gate-go').addEventListener('click', check);
